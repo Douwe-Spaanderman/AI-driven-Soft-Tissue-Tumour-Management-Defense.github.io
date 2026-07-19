@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhD Defense – Douwe J. Spaanderman</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Parallax background — real element, own compositor layer -->
+  <div id="bg"></div>
+
+  <nav class="lang">
+    <a href="index.html" class="active">EN</a>
+    <a href="nl.html">NL</a>
+  </nav>
+
+  <div class="card-wrap">
+
+    <div class="card">
+
+      <p class="label">Invitation</p>
+      <h1>Public PhD Defense</h1>
+      <p class="thesis-title">"AI-driven Soft Tissue Tumour Management"</p>
+      <p class="by-line">by <strong style="color:var(--teal)">Douwe J. Spaanderman</strong></p>
+
+      <hr class="divider" />
+
+      <div class="meta">
+        <div class="meta-row">
+          <span class="meta-icon">📅</span>
+          <span>Friday, 11 December 2026 &nbsp;·&nbsp; 13:00</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-icon">📍</span>
+          <span>
+            <a href="https://maps.app.goo.gl/qveXtW99idgSZyrH6">
+              Senaatszaal, Campus Woudestein<br />
+              Burgemeester Oudlaan 50, Rotterdam
+            </a>
+          </span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-icon">🎉</span>
+          <span>Reception: <em style="color:var(--muted)">location TBD</em></span>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <p class="body-text">
+        Please fill in the short questionnaire below to help with the
+        organization, more details will follow soon. Hope to see you there!
+      </p>
+      <a href="https://forms.gle/ikPL3K9gzZLFZbvDA" class="cta">Fill in questionnaire →</a>
+    <div class="paranymphs">
+      <strong>Paranymphs</strong>
+      <div class="paranymph-row">
+        <span class="contact-name">Lucas M. Boehle</span>
+        (<a href="mailto:lucas.boehle@gmail.com">lucas.boehle@gmail.com</a>)
+      </div>
+      <div class="paranymph-row">
+        <span class="contact-name">Ide T. Spaanderman</span>
+        (<a href="mailto:ide.spaanderman@gmail.com">ide.spaanderman@gmail.com</a>)
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="contact-person">
+        <span class="contact-name">Douwe J. Spaanderman</span>
+        (<a href="mailto:dspaanderman@gmail.com">dspaanderman@gmail.com</a>)
+      </div>
+    </div>
+
+    </div><!-- /.card -->
+  </div><!-- /.card-wrap -->
+
+  <script>
+    // ── Parallax ──────────────────────────────────────────────────────────
+    // We transform #bg directly with translate3d so it lives on its own
+    // GPU layer. No CSS variable writes, no style recalc, no layout.
+    const bg = document.getElementById('bg');
+    const MAX = 22; // px max travel (bg is 116% wide so we have room)
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+
+    function tick() {
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      bg.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0)';
+      raf = requestAnimationFrame(tick);
+    }
+
+    function onMove(ex, ey) {
+      tx = -(ex / window.innerWidth  - 0.5) * 2 * MAX;
+      ty = -(ey / window.innerHeight - 0.5) * 2 * MAX;
+    }
+
+    document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    document.addEventListener('touchmove', e => {
+      onMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    tick(); // start loop once — never cancelled, but only one instance
+  </script>
+</body>
+</html>

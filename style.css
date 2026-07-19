@@ -1,0 +1,305 @@
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --teal:     #7fd4ce;   /* brightened for legibility */
+  --teal-dim: #5db8b2;
+  --cream:    #f0ebe3;
+  --muted:    #b9d3d1;
+  --card-bg:  rgba(12, 42, 40, 0.55);
+  --font:     'Ubuntu Mono', monospace;
+}
+
+/* Fluid root size: tied to vmin (the SMALLER of width/height), so
+   it reacts to whichever dimension is tightest — a short laptop
+   window or a landscape phone shrinks it just as much as a narrow
+   portrait phone does. Everything below is sized in rem, so it
+   scales together with this. */
+html {
+  font-size: clamp(14px, 12.6px + 0.64vmin, 21px);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* no scrollbars; parallax layer bleeds outside */
+}
+
+body {
+  font-family: var(--font);
+  color: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  position: relative;
+  /* allow card to scroll on short screens without body scrollbar */
+  overflow-y: auto;
+}
+
+/* ── Parallax background layer ──
+   A real element (not pseudo) so transform lives on its own
+   compositor layer — no style recalc, no layout thrash in Chrome. */
+#bg {
+  position: fixed;
+  /* 8% bleed all around gives ~16% headroom to pan */
+  inset: -8%;
+  background-image: url('Background_big.png');
+  background-size: cover;
+  /* Centered so the artwork stays balanced on wide/laptop screens
+     instead of being cropped off to one side. */
+  background-position: center center;
+  background-color: #82ccc7;
+  z-index: -1;
+  will-change: transform;
+  /* GPU layer promotion — prevents Chrome repaint on move */
+  transform: translateZ(0);
+}
+
+/* On narrower/taller screens, swap to the portrait crop so the
+   painted artwork stays fully visible instead of being squeezed. */
+@media (max-width: 760px) {
+  #bg {
+    background-image: url('Background_cropped.png');
+  }
+}
+
+/* ── Language toggle — fixed to the page, not part of the card ── */
+.lang {
+  position: fixed;
+  top: 1.4rem;
+  left: 1.4rem;
+  display: flex;
+  gap: 0.5rem;
+  z-index: 10;
+}
+
+.lang a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(127,212,206,0.28);
+  padding: 0.3rem 0.65rem;
+  transition: color 0.2s, border-color 0.2s;
+}
+.lang a:hover,
+.lang a.active {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+/* ── Card wrapper ── */
+.card-wrap {
+  max-width: 34rem;
+  width: 100%;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--card-bg);
+  backdrop-filter: blur(14px) saturate(1.25) brightness(0.9);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25) brightness(0.9);
+  width: 100%;
+  padding: clamp(1.3rem, 5vh, 2.6rem) clamp(1.4rem, 5vw, 2.8rem);
+  position: relative;
+  border: none;
+  /* faint solid outline so there's something to anchor the SVG frame to */
+  outline: 1px solid rgba(127,212,206,0.2);
+  box-shadow:
+    0 8px 48px rgba(0,0,0,0.3),
+    0 0 40px rgba(93,184,178,0.08);
+  animation: fadeUp 0.7s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Typography ── */
+.label {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 0.5rem;
+}
+
+h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+
+.thesis-title {
+  font-style: italic;
+  color: var(--cream);
+  font-size: 1.05rem;
+  margin-bottom: clamp(0.7rem, 2.2vh, 1.6rem);
+  line-height: 1.4;
+}
+
+.by-line {
+  font-size: 1rem;
+  margin-bottom: clamp(0.7rem, 2.2vh, 1.6rem);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid rgba(127,212,206,0.2);
+  margin: clamp(0.6rem, 2.2vh, 1.5rem) 0;
+}
+
+/* ── Meta rows ── */
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.4vh, 0.65rem);
+  margin-bottom: clamp(0.7rem, 2.2vh, 1.6rem);
+  font-size: 1rem;
+}
+
+.meta-row {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+
+.meta-icon {
+  flex-shrink: 0;
+  width: 1.5rem;
+}
+
+.meta-row a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-color: rgba(127,212,206,0.5);
+}
+.meta-row a:hover {
+  color: var(--cream);
+  text-decoration-color: var(--cream);
+}
+
+/* ── Body text ── */
+.body-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(240,235,227,0.9);
+  margin-bottom: clamp(0.7rem, 2.2vh, 1.6rem);
+}
+
+/* ── Questionnaire CTA ── */
+.cta {
+  display: inline-block;
+  color: var(--teal);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--teal-dim);
+  padding: 0.55rem 1.1rem;
+  margin-bottom: clamp(0.7rem, 2.2vh, 1.6rem);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.cta:hover {
+  color: var(--card-bg);
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+/* ── Details ── */
+.details {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.details strong {
+  color: var(--teal);
+  display: block;
+  margin-top: clamp(0.5rem, 1.6vh, 0.9rem);
+  margin-bottom: 0.15rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.details a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-decoration-color: rgba(127,212,206,0.5);
+}
+.details a:hover { color: var(--cream); text-decoration-color: var(--cream); }
+
+/* ── Contact ── */
+.contact {
+  margin-top: clamp(0.8rem, 2.4vh, 1.7rem);
+  padding-top: clamp(0.7rem, 2vh, 1.3rem);
+  border-top: 1px solid rgba(127,212,206,0.15);
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.contact a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-decoration-color: rgba(127,212,206,0.5);
+}
+.contact a:hover { color: var(--cream); text-decoration-color: var(--cream); }
+.contact-person { margin-bottom: 0.6rem; }
+.contact-name { color: var(--cream); font-weight: 700; }
+
+/* ── Paranymphs ── */
+.paranymphs {
+  margin-top: clamp(0.8rem, 2.4vh, 1.7rem);
+  padding-top: clamp(0.7rem, 2vh, 1.3rem);
+  border-top: 1px solid rgba(127,212,206,0.15);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.paranymphs strong {
+  color: var(--teal);
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.paranymph-row {
+  line-height: 1.7;
+}
+
+.paranymph-row .contact-name {
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.paranymphs a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-decoration-color: rgba(127,212,206,0.5);
+}
+.paranymphs a:hover { color: var(--cream); text-decoration-color: var(--cream); }
+
+/* ── Small screens ── */
+@media (max-width: 600px) {
+  .card-wrap { padding: 10px; }
+  .lang { top: 1rem; left: 1rem; }
+}
